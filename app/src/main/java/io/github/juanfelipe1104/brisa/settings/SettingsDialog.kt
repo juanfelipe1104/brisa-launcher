@@ -1,0 +1,47 @@
+package io.github.juanfelipe1104.brisa.settings
+
+import android.app.Activity
+import android.app.AlertDialog
+
+internal class SettingsDialog(
+    private val activity: Activity,
+    private val preferences: LauncherPreferences,
+    private val refreshApps: () -> Unit,
+    private val refreshWallpaper: () -> Unit,
+    private val pickPhoto: () -> Unit,
+    private val openSettings: () -> Unit
+) {
+    fun show() {
+        val entries = arrayOf("Aplicaciones por fila · ${preferences.columns}",
+            "Fondo de pantalla", "Ajustes del televisor")
+        AlertDialog.Builder(activity).setTitle("Personalizar Brisa")
+            .setItems(entries) { _, choice ->
+                when (choice) {
+                    0 -> chooseColumns()
+                    1 -> chooseWallpaper()
+                    else -> openSettings()
+                }
+            }.show()
+    }
+
+    private fun chooseColumns() {
+        AlertDialog.Builder(activity).setTitle("Aplicaciones por fila")
+            .setSingleChoiceItems(arrayOf("4", "5", "6"), preferences.columns - 4) { dialog, index ->
+                preferences.columns = index + 4
+                refreshApps()
+                dialog.dismiss()
+            }.show()
+    }
+
+    private fun chooseWallpaper() {
+        val themes = arrayOf("Alpes", "Aurora", "Ocaso", "Elegir foto…")
+        AlertDialog.Builder(activity).setTitle("Fondo de pantalla")
+            .setItems(themes) { _, index ->
+                if (index == LauncherPreferences.PHOTO) pickPhoto()
+                else {
+                    preferences.theme = index
+                    refreshWallpaper()
+                }
+            }.show()
+    }
+}
