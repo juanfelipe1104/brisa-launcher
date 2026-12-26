@@ -2,9 +2,22 @@ package io.github.juanfelipe1104.brisa.settings
 
 import android.content.Context
 import android.net.Uri
+import io.github.juanfelipe1104.brisa.apps.AppLayout
 
 internal class LauncherPreferences(context: Context) {
     private val prefs = context.getSharedPreferences("brisa", Context.MODE_PRIVATE)
+
+    var layout: AppLayout
+        get() = AppLayout(
+            order = prefs.getString("app_order", null)?.split(',').orEmpty().filter { it.isNotBlank() },
+            hidden = prefs.getStringSet("hidden_apps", emptySet()).orEmpty().toSet()
+        )
+        set(value) {
+            prefs.edit()
+                .putString("app_order", value.order.joinToString(","))
+                .putStringSet("hidden_apps", value.hidden)
+                .apply()
+        }
 
     var columns: Int
         get() = prefs.getInt("columns", 5).coerceIn(4, 6)

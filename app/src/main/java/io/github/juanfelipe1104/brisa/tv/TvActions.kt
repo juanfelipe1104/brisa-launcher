@@ -7,6 +7,7 @@ import android.content.Intent
 import android.media.tv.TvContract
 import android.media.tv.TvInputInfo
 import android.media.tv.TvInputManager
+import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
 
@@ -18,6 +19,15 @@ internal class TvActions(private val activity: Activity) {
     fun openApp(component: ComponentName) = launch(Intent.makeMainActivity(component))
 
     fun openSettings() = launch(Intent(Settings.ACTION_SETTINGS))
+
+    fun appDetails(pkg: String) {
+        launch(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", pkg, null)))
+    }
+
+    // Android owns the confirmation and the actual removal.
+    fun requestUninstall(pkg: String) {
+        launch(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", pkg, null)))
+    }
 
     private fun launch(intent: Intent?) {
         if (intent == null || runCatching { activity.startActivity(intent) }.isFailure)

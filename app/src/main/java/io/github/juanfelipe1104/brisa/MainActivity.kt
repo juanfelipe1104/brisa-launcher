@@ -9,6 +9,7 @@ import io.github.juanfelipe1104.brisa.settings.LauncherPreferences
 import io.github.juanfelipe1104.brisa.settings.SettingsDialog
 import io.github.juanfelipe1104.brisa.tv.TvActions
 import io.github.juanfelipe1104.brisa.ui.AppGrid
+import io.github.juanfelipe1104.brisa.ui.AppMenu
 import io.github.juanfelipe1104.brisa.ui.HomeScreen
 import io.github.juanfelipe1104.brisa.ui.Wallpaper
 import java.util.concurrent.Executors
@@ -24,11 +25,12 @@ class MainActivity : Activity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         val actions = TvActions(this)
+        val menu = AppMenu(this, catalog, preferences, actions, ::refreshApps)
         val settings = SettingsDialog(this, preferences, ::refreshApps,
-            { wallpaper.render() }, ::pickPhoto, actions::openSettings)
+            { wallpaper.render() }, ::pickPhoto, menu::showHidden, actions::openSettings)
         val home = HomeScreen(this, settings::show, actions::openSettings, actions.inputs())
         setContentView(home.root)
-        apps = AppGrid(home.grid, worker, actions::openApp)
+        apps = AppGrid(home.grid, worker, actions::openApp, menu::show, menu::showHidden)
         wallpaper = Wallpaper(home.wallpaper, preferences, worker)
         wallpaper.render()
     }
@@ -39,7 +41,8 @@ class MainActivity : Activity() {
     }
 
     private fun refreshApps() {
-        apps.render(catalog.installed(), preferences.columns)
+        val visible = preferences.layout.visible(catalog.installed()) { it.activityInfo.packageName }
+        apps.render(visible, preferences.columns)
     }
 
     private fun pickPhoto() {

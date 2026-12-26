@@ -11,7 +11,9 @@ import java.util.concurrent.ExecutorService
 internal class AppGrid(
     private val grid: LinearLayout,
     private val worker: ExecutorService,
-    private val openApp: (ComponentName) -> Unit
+    private val openApp: (ComponentName) -> Unit,
+    private val showMenu: (ResolveInfo) -> Unit,
+    private val showHidden: () -> Unit
 ) {
     private val context = grid.context
     private val tiles = TileStyle(context)
@@ -34,7 +36,13 @@ internal class AppGrid(
         val firstRows = minOf(2, (apps.size + n - 1) / n)
         val pad = maxOf(unit(10), height - unit(174) - firstRows * (cardHeight + unit(16)))
         grid.setPadding(unit(32), pad, unit(32), unit(10))
-        if (apps.isEmpty()) grid.addView(label("No se encontraron aplicaciones de TV", 18))
+        if (apps.isEmpty()) {
+            val restore = label("Sin aplicaciones visibles · Ver aplicaciones ocultas", 18)
+            style(restore, "Ver aplicaciones ocultas", 0x36aacaff, action = showHidden)
+            grid.addView(restore, -1, unit(54))
+            restore.requestFocus()
+            return
+        }
         var preferred: View? = null
         apps.chunked(n).forEach { group ->
             val line = row()
@@ -47,6 +55,10 @@ internal class AppGrid(
                 tile.addView(fallback, -1, -1)
                 style(tile, name, 0xff193356.toInt(), onFocused = { selected = info.packageName }) {
                     openApp(ComponentName(info.packageName, info.name))
+                }
+                tile.setOnLongClickListener {
+                    showMenu(app)
+                    true
                 }
                 line.addView(tile, LinearLayout.LayoutParams(cardWidth, cardHeight).apply {
                     setMargins(unit(7), 0, unit(7), 0)
