@@ -8,7 +8,7 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ScrollView
+import android.widget.TextView
 import android.widget.Space
 import android.widget.TextClock
 import io.github.juanfelipe1104.brisa.tv.TvInput
@@ -19,10 +19,12 @@ internal class HomeScreen(
     openSettings: () -> Unit,
     inputs: List<TvInput>
 ) {
+    private val tiles = TileStyle(context)
     val root = FrameLayout(context)
     val wallpaper = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
-    val grid = LinearLayout(context)
-    private val tiles = TileStyle(context)
+    val grid = FrameLayout(context)
+    private val moveHint = TextView(context)
+    private val inputsBar = inputBar(inputs)
 
     init {
         with(tiles) {
@@ -52,23 +54,31 @@ internal class HomeScreen(
             gear.setOnLongClickListener { customize(); true }
             root.addView(header, -1, unit(68))
 
-            val scroll = ScrollView(context).apply {
-                isVerticalScrollBarEnabled = false
-                isFocusable = false
-                clipToPadding = false
-            }
-            grid.apply {
-                orientation = LinearLayout.VERTICAL
-                clipChildren = false
-                clipToPadding = false
-            }
-            scroll.addView(grid, -1, -2)
-            root.addView(scroll, FrameLayout.LayoutParams(-1, -1).apply {
-                topMargin = unit(68)
-                bottomMargin = unit(86)
+            // AppGrid sizes this viewport to exactly two row strides.
+            root.addView(grid, FrameLayout.LayoutParams(-1, 0, Gravity.BOTTOM).apply {
+                bottomMargin = unit(106)
             })
-            root.addView(inputBar(inputs), FrameLayout.LayoutParams(-1, unit(78), Gravity.BOTTOM))
+            root.addView(inputsBar, FrameLayout.LayoutParams(-1, unit(78), Gravity.BOTTOM))
+            moveHint.apply {
+                visibility = View.GONE
+                gravity = Gravity.CENTER
+                setTextColor(Color.WHITE)
+                setTextSize(0, unit(15).toFloat())
+                background = GradientDrawable().apply {
+                    cornerRadius = unit(14).toFloat()
+                    setColor(0xee192e4b.toInt())
+                }
+            }
+            root.addView(moveHint, FrameLayout.LayoutParams(-1, unit(48), Gravity.BOTTOM).apply {
+                setMargins(unit(58), 0, unit(58), unit(22))
+            })
         }
+    }
+
+    fun showMoveHint(hint: String?) {
+        inputsBar.visibility = if (hint == null) View.VISIBLE else View.INVISIBLE
+        moveHint.text = hint
+        moveHint.visibility = if (hint == null) View.GONE else View.VISIBLE
     }
 
     private fun inputBar(inputs: List<TvInput>): LinearLayout = with(tiles) {

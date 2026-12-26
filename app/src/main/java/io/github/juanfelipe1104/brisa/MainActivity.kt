@@ -3,6 +3,7 @@ package io.github.juanfelipe1104.brisa
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
+import android.view.KeyEvent
 import android.widget.Toast
 import io.github.juanfelipe1104.brisa.apps.AppCatalog
 import io.github.juanfelipe1104.brisa.settings.LauncherPreferences
@@ -25,12 +26,13 @@ class MainActivity : Activity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         val actions = TvActions(this)
-        val menu = AppMenu(this, catalog, preferences, actions, ::refreshApps)
+        val menu = AppMenu(this, catalog, preferences, actions, ::refreshApps) { apps.beginMove(it) }
         val settings = SettingsDialog(this, preferences, ::refreshApps,
             { wallpaper.render() }, ::pickPhoto, menu::showHidden, actions::openSettings)
         val home = HomeScreen(this, settings::show, actions::openSettings, actions.inputs())
         setContentView(home.root)
-        apps = AppGrid(home.grid, worker, actions::openApp, menu::show, menu::showHidden)
+        apps = AppGrid(home.grid, worker, actions::openApp, menu::show, menu::showHidden,
+            home::showMoveHint, ::saveMove)
         wallpaper = Wallpaper(home.wallpaper, preferences, worker)
         wallpaper.render()
     }
@@ -43,6 +45,22 @@ class MainActivity : Activity() {
     private fun refreshApps() {
         val visible = preferences.layout.visible(catalog.installed()) { it.activityInfo.packageName }
         apps.render(visible, preferences.columns)
+    }
+
+    private fun saveMove(pkg: String, destination: Int) {
+        val installed = catalog.installed().map { it.activityInfo.packageName }
+        preferences.layout = preferences.layout.move(installed, pkg, destination)
+        refreshApps()
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (::apps.isInitialized && apps.handleKey(event)) return true
+        return super.dispatchKeyEvent(event)
+    }
+
+    override fun onPause() {
+        apps.cancelMove()
+        super.onPause()
     }
 
     private fun pickPhoto() {

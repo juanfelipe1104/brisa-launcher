@@ -26,7 +26,8 @@ internal class AppMenu(
     private val catalog: AppCatalog,
     private val preferences: LauncherPreferences,
     private val actions: TvActions,
-    private val refresh: () -> Unit
+    private val refresh: () -> Unit,
+    private val move: (String) -> Unit
 ) {
     private val tiles = TileStyle(activity)
     private fun ResolveInfo.title() = loadLabel(activity.packageManager).toString()
@@ -67,7 +68,7 @@ internal class AppMenu(
         }
 
         option("Abrir") { actions.openApp(ComponentName(pkg, info.name)) }
-        option("Mover") { chooseSlot(app) }
+        option("Mover") { move(pkg) }
         option("Ocultar") {
             save(preferences.layout.hide(pkg))
             message("Oculta en Brisa · Recupérala en Aplicaciones ocultas")
@@ -91,24 +92,6 @@ internal class AppMenu(
         }
         dialog.show()
         panel.getChildAt(1).requestFocus()
-    }
-
-    private fun chooseSlot(app: ResolveInfo) {
-        val all = catalog.installed()
-        val layout = preferences.layout
-        val visible = layout.visible(all) { it.activityInfo.packageName }
-        val pkg = app.activityInfo.packageName
-        val current = visible.indexOfFirst { it.activityInfo.packageName == pkg }
-        if (current < 0 || visible.size < 2) {
-            message("No hay otra posición disponible")
-            return
-        }
-        val names = visible.mapIndexed { i, item -> "${i + 1} · ${item.title()}" }
-        AlertDialog.Builder(activity).setTitle("Mover ${app.title()} a la posición")
-            .setSingleChoiceItems(names.toTypedArray(), current) { dialog, index ->
-                dialog.dismiss()
-                if (index != current) save(layout.move(all.map { it.activityInfo.packageName }, pkg, index))
-            }.show()
     }
 
     fun showHidden() {
