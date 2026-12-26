@@ -14,8 +14,9 @@ internal class SettingsDialog(
     private val openSettings: () -> Unit
 ) {
     fun show() {
-        val entries = arrayOf("Aplicaciones por fila · ${preferences.columns}",
-            "Fondo de pantalla", "Aplicaciones ocultas", "Entradas ocultas", "Ajustes del televisor")
+        val entries = listOfNotNull("Aplicaciones por fila · ${preferences.columns}",
+            "Fondo de pantalla", "Aplicaciones ocultas", "Entradas ocultas",
+            "Ajustes del televisor", Compatibility.option).toTypedArray()
         AlertDialog.Builder(activity).setTitle("Personalizar Brisa")
             .setItems(entries) { _, choice ->
                 when (choice) {
@@ -23,7 +24,8 @@ internal class SettingsDialog(
                     1 -> chooseWallpaper()
                     2 -> showHidden()
                     3 -> showHiddenInputs()
-                    else -> openSettings()
+                    4 -> openSettings()
+                    5 -> Compatibility.show(activity)
                 }
             }.show()
     }

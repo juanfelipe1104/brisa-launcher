@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.KeyEvent
 import android.widget.Toast
 import io.github.juanfelipe1104.brisa.apps.AppCatalog
+import io.github.juanfelipe1104.brisa.settings.Compatibility
 import io.github.juanfelipe1104.brisa.settings.LauncherPreferences
 import io.github.juanfelipe1104.brisa.settings.SettingsDialog
 import io.github.juanfelipe1104.brisa.tv.TvActions
@@ -58,6 +59,8 @@ class MainActivity : Activity() {
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (::apps.isInitialized && apps.handleKey(event)) return true
+        // Keep Back from bouncing between the two home screens. Move mode handles Back first.
+        if (event.keyCode == KeyEvent.KEYCODE_BACK && Compatibility.active) return true
         return super.dispatchKeyEvent(event)
     }
 
