@@ -3,28 +3,29 @@ package io.github.juanfelipe1104.brisa.ui
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Space
 import android.widget.TextClock
-import io.github.juanfelipe1104.brisa.tv.TvInput
 
 internal class HomeScreen(
     context: Context,
     customize: () -> Unit,
     openSettings: () -> Unit,
-    inputs: List<TvInput>
+    private val inputs: InputMenu
 ) {
     private val tiles = TileStyle(context)
     val root = FrameLayout(context)
     val wallpaper = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
     val grid = FrameLayout(context)
     private val moveHint = TextView(context)
-    private val inputsBar = inputBar(inputs)
+    private val inputsBar = tiles.row().apply {
+        setPadding(tiles.unit(54), tiles.unit(9), tiles.unit(54), tiles.unit(23))
+    }
 
     init {
         with(tiles) {
@@ -58,6 +59,7 @@ internal class HomeScreen(
             root.addView(grid, FrameLayout.LayoutParams(-1, 0, Gravity.BOTTOM).apply {
                 bottomMargin = unit(106)
             })
+            renderInputs()
             root.addView(inputsBar, FrameLayout.LayoutParams(-1, unit(78), Gravity.BOTTOM))
             moveHint.apply {
                 visibility = View.GONE
@@ -81,14 +83,23 @@ internal class HomeScreen(
         moveHint.visibility = if (hint == null) View.GONE else View.VISIBLE
     }
 
-    private fun inputBar(inputs: List<TvInput>): LinearLayout = with(tiles) {
-        val bar = row()
-        bar.setPadding(unit(54), unit(9), unit(54), unit(23))
-        inputs.forEach { input ->
-            val item = label(input.name, 15)
-            style(item, input.name, 0x36aacaff, action = input.open)
-            bar.addView(item, weight().apply { setMargins(unit(7), 0, unit(7), 0) })
+    fun renderInputs() = with(tiles) {
+        val previous = inputsBar.indexOfChild(inputsBar.focusedChild)
+        inputsBar.removeAllViews()
+        inputs.visible().forEach { input ->
+            val config = inputs.config(input)
+            val item = label(config.label(input), 15).apply {
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                setPadding(unit(8), 0, unit(8), 0)
+                setOnLongClickListener { inputs.show(input); true }
+            }
+            style(item, config.description(input), 0x36aacaff, action = input.open)
+            inputsBar.addView(item, weight().apply { setMargins(unit(7), 0, unit(7), 0) })
         }
-        bar
+        if (previous >= 0) {
+            val target = previous.coerceAtMost(inputsBar.childCount - 1)
+            if (target >= 0) inputsBar.getChildAt(target).requestFocus() else grid.requestFocus()
+        }
     }
 }

@@ -12,6 +12,7 @@ import io.github.juanfelipe1104.brisa.tv.TvActions
 import io.github.juanfelipe1104.brisa.ui.AppGrid
 import io.github.juanfelipe1104.brisa.ui.AppMenu
 import io.github.juanfelipe1104.brisa.ui.HomeScreen
+import io.github.juanfelipe1104.brisa.ui.InputMenu
 import io.github.juanfelipe1104.brisa.ui.Wallpaper
 import java.util.concurrent.Executors
 
@@ -27,9 +28,11 @@ class MainActivity : Activity() {
         super.onCreate(state)
         val actions = TvActions(this)
         val menu = AppMenu(this, catalog, preferences, actions, ::refreshApps) { apps.beginMove(it) }
+        lateinit var home: HomeScreen
+        val inputs = InputMenu(this, actions.inputs(), preferences) { home.renderInputs() }
         val settings = SettingsDialog(this, preferences, ::refreshApps,
-            { wallpaper.render() }, ::pickPhoto, menu::showHidden, actions::openSettings)
-        val home = HomeScreen(this, settings::show, actions::openSettings, actions.inputs())
+            { wallpaper.render() }, ::pickPhoto, menu::showHidden, inputs::showHidden, actions::openSettings)
+        home = HomeScreen(this, settings::show, actions::openSettings, inputs)
         setContentView(home.root)
         apps = AppGrid(home.grid, worker, actions::openApp, menu::show, menu::showHidden,
             home::showMoveHint, ::saveMove)

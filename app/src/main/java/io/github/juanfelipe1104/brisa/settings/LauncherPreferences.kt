@@ -2,10 +2,23 @@ package io.github.juanfelipe1104.brisa.settings
 
 import android.content.Context
 import android.net.Uri
+import io.github.juanfelipe1104.brisa.tv.InputConfig
 import io.github.juanfelipe1104.brisa.apps.AppLayout
 
 internal class LauncherPreferences(context: Context) {
     private val prefs = context.getSharedPreferences("brisa", Context.MODE_PRIVATE)
+
+    fun input(id: String) = InputConfig(
+        alias = prefs.getString("input_alias:$id", null),
+        hidden = prefs.getBoolean("input_hidden:$id", false)
+    )
+
+    fun saveInput(id: String, config: InputConfig) {
+        prefs.edit()
+            .putString("input_alias:$id", config.alias)
+            .putBoolean("input_hidden:$id", config.hidden)
+            .apply()
+    }
 
     var layout: AppLayout
         get() = AppLayout(
