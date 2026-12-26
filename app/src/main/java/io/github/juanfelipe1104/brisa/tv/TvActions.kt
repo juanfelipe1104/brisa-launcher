@@ -11,7 +11,7 @@ import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
 
-internal class TvInput(val name: String, val open: () -> Unit)
+internal class TvInput(val id: String, val name: String, val open: () -> Unit)
 
 internal class TvActions(private val activity: Activity) {
     private val packageManager get() = activity.packageManager
@@ -36,10 +36,10 @@ internal class TvActions(private val activity: Activity) {
 
     fun inputs(): List<TvInput> {
         val inputs = mutableListOf<TvInput>()
-        fun add(name: String, open: () -> Unit) {
-            inputs.add(TvInput(name, open))
+        fun add(id: String, name: String, open: () -> Unit) {
+            inputs.add(TvInput(id, name, open))
         }
-        add("TDT") {
+        add("tdt", "TDT") {
             // Xiaomi Live TV resumes the last HDMI source when launched by package.
             // Match the tested ADB channel intent, without binding to a vendor tuner ID.
             val channels = Intent(Intent.ACTION_VIEW, TvContract.Channels.CONTENT_URI)
@@ -60,12 +60,12 @@ internal class TvActions(private val activity: Activity) {
             .sortedBy { it.id } }.getOrDefault(emptyList())
         hdmi.take(4).forEachIndexed { index, input ->
             val title = runCatching { input.loadLabel(activity)?.toString() }.getOrNull()
-            add(title?.takeIf { it.contains("HDMI", true) && it.any(Char::isDigit) }
+            add("hdmi:${input.id}", title?.takeIf { it.contains("HDMI", true) && it.any(Char::isDigit) }
                 ?: "HDMI · ${index + 1}") {
                 launch(Intent(Intent.ACTION_VIEW, TvContract.buildChannelUriForPassthroughInput(input.id)))
             }
         }
-        add("USB") {
+        add("usb", "USB") {
             val pkg = "com.xiaomi.mitv.mediaexplorer"
             launch(packageManager.getLeanbackLaunchIntentForPackage(pkg)
                 ?: packageManager.getLaunchIntentForPackage(pkg)
