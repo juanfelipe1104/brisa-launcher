@@ -1,0 +1,4 @@
+<resources>
+    <string name="home_service_name">Brisa · Inicio de Google TV</string>
+    <string name="home_service_description">Abre Brisa al detectar la pantalla de inicio de Google TV. Solo procesa el paquete y la clase de esa ventana. No lee su contenido, no intercepta teclas y no guarda ni envía datos.</string>
+</resources>
